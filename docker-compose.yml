@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  tensoredge-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tensoredge-vision-api
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TF_CPP_MIN_LOG_LEVEL=2
+    volumes:
+      - ./models:/app/models
+      - ./reports:/app/reports
+    restart: unless-stopped

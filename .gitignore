@@ -1,0 +1,35 @@
+# Environments
+.venv/
+env/
+venv/
+ENV/
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+*.egg-info/
+
+# Data & Models
+data/raw/*
+data/tfrecords/*
+models/checkpoints/*
+!models/checkpoints/.gitkeep
+models/tflite/*
+!models/tflite/.gitkeep
+reports/*.png
+!reports/demo_heatmaps.png
+reports/*.json
+!reports/benchmark_summary.json
+!reports/.gitkeep
+
+# Testing & Logs
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

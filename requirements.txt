@@ -1,0 +1,30 @@
+# Core TensorFlow & Deep Learning
+tensorflow>=2.16.1
+numpy>=1.26.0
+scipy>=1.12.0
+scikit-learn>=1.4.0
+
+# Computer Vision & Image Processing
+pillow>=10.2.0
+opencv-python-headless>=4.9.0
+
+# Visualization & Reporting
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# Edge Deployment & Optimization
+tf-keras>=2.16.0
+
+# Production Serving & Async I/O
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+pydantic>=2.6.0
+httpx>=0.27.0
+python-multipart>=0.0.9
+
+# Quality, Benchmarking & Tooling
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+pyyaml>=6.0.1
+tqdm>=4.66.0
+psutil>=5.9.0

@@ -1,0 +1,66 @@
+# TensorEdge-Vision Configuration
+project_name: "tensoredge-vision"
+version: "1.0.0"
+
+data:
+  image_height: 128
+  image_width: 128
+  channels: 3
+  batch_size: 32
+  val_split: 0.2
+  num_synthetic_samples: 1200
+  defect_types: ["scratch", "stain", "crack", "void", "structural_distortion"]
+  tfrecord_train_path: "data/tfrecords/train.tfrecord"
+  tfrecord_val_path: "data/tfrecords/val.tfrecord"
+  augmentation:
+    random_flip_horizontal: true
+    random_flip_vertical: true
+    random_brightness_delta: 0.1
+    random_contrast_lower: 0.8
+    random_contrast_upper: 1.2
+    random_zoom_min: 0.9
+    random_zoom_max: 1.1
+
+model:
+  name: "TensorEdgeAnomalyNet"
+  latent_dim: 128
+  projection_dim: 64
+  base_filters: 32
+  filter_multipliers: [1, 2, 4, 8]
+  kernel_size: 3
+  dropout_rate: 0.1
+  use_spatial_attention: true
+  use_skip_connections: true
+
+training:
+  epochs: 25
+  learning_rate: 0.001
+  min_learning_rate: 0.00001
+  warmup_epochs: 3
+  weight_decay: 0.0001
+  mixed_precision: false # Set to true on modern GPU, false for CPU compatibility
+  xla_compile: false     # jit_compile toggle (safe CPU fallback)
+  early_stopping_patience: 6
+  gradient_clip_norm: 1.0
+  loss_weights:
+    reconstruction_ssim: 0.5
+    reconstruction_l1: 0.3
+    anomaly_focal: 0.2
+    latent_contrastive: 0.1
+
+edge:
+  quantization_modes: ["fp16", "int8"]
+  num_calibration_samples: 100
+  target_fps_threshold: 45.0
+  export_saved_model_dir: "models/saved_model"
+  export_tflite_fp32_path: "models/tflite/model_fp32.tflite"
+  export_tflite_fp16_path: "models/tflite/model_fp16.tflite"
+  export_tflite_int8_path: "models/tflite/model_int8.tflite"
+
+serving:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 1
+  max_batch_size: 16
+  max_batch_latency_ms: 10.0
+  anomaly_threshold: 0.35

@@ -1,0 +1,41 @@
+{
+  "fp32": {
+    "model_path": "models/tflite/model_fp32.tflite",
+    "file_size_mb": 9.45,
+    "mean_latency_ms": 34.16,
+    "p50_latency_ms": 34.09,
+    "p95_latency_ms": 35.93,
+    "p99_latency_ms": 36.21,
+    "throughput_fps": 29.3,
+    "peak_memory_mb": 0.0,
+    "iterations": 60,
+    "latency_speedup": 1.0,
+    "compression_ratio": 1.0
+  },
+  "fp16": {
+    "model_path": "models/tflite/model_fp16.tflite",
+    "file_size_mb": 4.76,
+    "mean_latency_ms": 34.96,
+    "p50_latency_ms": 34.74,
+    "p95_latency_ms": 37.34,
+    "p99_latency_ms": 37.52,
+    "throughput_fps": 28.6,
+    "peak_memory_mb": 0.0,
+    "iterations": 60,
+    "latency_speedup": 0.98,
+    "compression_ratio": 1.99
+  },
+  "int8": {
+    "model_path": "models/tflite/model_int8.tflite",
+    "file_size_mb": 2.47,
+    "mean_latency_ms": 144.76,
+    "p50_latency_ms": 143.89,
+    "p95_latency_ms": 152.25,
+    "p99_latency_ms": 158.85,
+    "throughput_fps": 6.9,
+    "peak_memory_mb": 0.0,
+    "iterations": 60,
+    "latency_speedup": 0.24,
+    "compression_ratio": 3.83
+  }
+}
