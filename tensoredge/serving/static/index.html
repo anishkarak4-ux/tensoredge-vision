@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TensorEdge-Vision | Edge Industrial Surface Anomaly Inspection</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Glassmorphism Navigation Bar -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">T</div>
+      <div class="brand-title">TensorEdge-Vision</div>
+      <span class="brand-badge">v1.0.0 • XLA INT8</span>
+    </div>
+    <div class="header-links">
+      <a href="/docs" target="_blank" class="nav-link">Swagger API</a>
+      <a href="/metrics" target="_blank" class="nav-link">Prometheus Telemetry</a>
+      <a href="https://github.com/anishkarak4-ux/tensoredge-vision" target="_blank" class="nav-link">GitHub Repository</a>
+    </div>
+  </header>
+
+  <!-- Main Inspection Console -->
+  <main>
+
+    <!-- Top Telemetry HUD Strip -->
+    <section class="hud-strip">
+      <div class="hud-card">
+        <span class="hud-label">System Decision</span>
+        <div id="hud-status" class="status-tag status-pass" style="width: fit-content; margin-top: 0.25rem;">STANDBY</div>
+        <span class="hud-sub">Operating Threshold: <span id="threshold-val">0.35</span></span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Anomaly Score</span>
+        <div id="hud-score" class="hud-value" style="color: var(--accent-cyan);">0.0000</div>
+        <span class="hud-sub">Range: [0.000, 1.000]</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Inference Latency</span>
+        <div id="hud-latency" class="hud-value" style="color: var(--accent-emerald);">-- ms</div>
+        <span class="hud-sub">XNNPACK CPU Graph</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Throughput</span>
+        <div id="hud-fps" class="hud-value" style="color: #a855f7;">-- FPS</div>
+        <span class="hud-sub">Vectorized Micro-Batch</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Defects Isolated</span>
+        <div id="hud-defects" class="hud-value">0</div>
+        <span class="hud-sub">Active Contours</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Defect Area</span>
+        <div id="hud-area" class="hud-value">0 px²</div>
+        <span class="hud-sub">Sub-pixel Accumulation</span>
+      </div>
+    </section>
+
+    <!-- Interactive Control Toolbar -->
+    <section class="control-panel" id="drop-zone">
+      <div class="control-row">
+        <div class="sample-selector">
+          <span class="sample-label">Test Samples:</span>
+          <button class="sample-btn active" data-sample="wafer_nominal" onclick="loadSample('wafer_nominal')">Wafer (Nominal)</button>
+          <button class="sample-btn" data-sample="brushed_metal" onclick="loadSample('brushed_metal')">Alloy (Nominal)</button>
+          <button class="sample-btn" data-sample="scratch_defect" onclick="loadSample('scratch_defect')">Micro-Scratch</button>
+          <button class="sample-btn" data-sample="void_defect" onclick="loadSample('void_defect')">Pinhole Void</button>
+          <button class="sample-btn" data-sample="crack_defect" onclick="loadSample('crack_defect')">Structural Crack</button>
+          <button class="sample-btn" data-sample="stain_defect" onclick="loadSample('stain_defect')">Oil Contamination</button>
+        </div>
+
+        <div class="upload-btn-wrapper">
+          <button class="upload-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            Upload Custom Surface
+          </button>
+          <input type="file" id="file-input" accept="image/*">
+        </div>
+      </div>
+
+      <div class="control-row" style="border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
+        <div class="slider-group" style="width: 100%;">
+          <div style="flex: 1;">
+            <div class="slider-label-group">
+              <span class="sample-label">Defect Sensitivity Threshold:</span>
+              <span style="font-family: var(--font-mono); color: var(--accent-cyan); font-weight: 600;" id="slider-readout">0.35</span>
+            </div>
+            <input type="range" id="threshold-slider" class="range-slider" min="0.10" max="0.80" step="0.02" value="0.35" oninput="document.getElementById('slider-readout').textContent = parseFloat(this.value).toFixed(2)">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inspection Quad Viewports -->
+    <section class="quad-viewport">
+      <div class="viewport-panel">
+        <div class="viewport-header">
+          <span class="viewport-title">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            Camera Ingress (128x128)
+          </span>
+          <span class="viewport-badge">RGB Sensor</span>
+        </div>
+        <div class="canvas-wrapper">
+          <img id="img-input" alt="Ingress Image">
+          <div class="loading-spinner"></div>
+        </div>
+      </div>
+
+      <div class="viewport-panel">
+        <div class="viewport-header">
+          <span class="viewport-title">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            Anomaly Error Heatmap
+          </span>
+          <span class="viewport-badge">L1 Residual</span>
+        </div>
+        <div class="canvas-wrapper">
+          <img id="img-heatmap" alt="Anomaly Heatmap">
+          <div class="loading-spinner"></div>
+        </div>
+      </div>
+
+      <div class="viewport-panel">
+        <div class="viewport-header">
+          <span class="viewport-title">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            Defect Localization HUD
+          </span>
+          <span class="viewport-badge">Jet Overlay + Contours</span>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="canvas-overlay"></canvas>
+          <div class="loading-spinner"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spatial Defect Telemetry Table -->
+    <section class="defect-table-card">
+      <h3>
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+        Localized Defect Telemetry Matrix
+      </h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Region ID</th>
+            <th>Bounding Coordinates [X1, Y1] - [X2, Y2]</th>
+            <th>Contour Area</th>
+            <th>Peak Anomaly Intensity</th>
+            <th>Classification</th>
+          </tr>
+        </thead>
+        <tbody id="defect-table-body">
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-muted);">Awaiting inspection frame...</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div>
+      <strong>TensorEdge-Vision</strong> • Engineered with TensorFlow 2.x, TFLite XNNPACK, and FastAPI
+    </div>
+    <div>
+      Designed by <strong>Anish Karak</strong> • B.Tech CSE (KIIT)
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

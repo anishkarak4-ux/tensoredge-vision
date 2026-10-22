@@ -59,3 +59,18 @@ def test_predict_endpoint_with_image(client):
     assert "defect_bounding_boxes" in data
     assert "heatmap_base64" in data
     assert data["heatmap_base64"] is not None
+
+
+def test_dashboard_root_endpoint(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "TensorEdge-Vision" in response.text
+
+
+def test_preset_sample_endpoint(client):
+    for sample_type in ["wafer_nominal", "brushed_metal", "scratch_defect", "void_defect"]:
+        response = client.get(f"/api/sample/{sample_type}")
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "image/png"
+        assert len(response.content) > 100

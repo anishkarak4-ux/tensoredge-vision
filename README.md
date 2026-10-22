@@ -4,7 +4,8 @@
 [![TensorFlow 2.16+](https://img.shields.io/badge/TensorFlow-2.16%2B-orange.svg)](https://tensorflow.org/)
 [![TFLite INT8](https://img.shields.io/badge/TFLite-INT8%20Quantized-green.svg)](https://www.tensorflow.org/lite)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Production%20Serving-009688.svg)](https://fastapi.tiangolo.com/)
-[![Tests Passing](https://img.shields.io/badge/tests-18%2F18%20passing-brightgreen.svg)]()
+[![CI/CD Pipeline](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-blue.svg)](https://github.com/anishkarak4-ux/tensoredge-vision/actions)
+[![Tests Passing](https://img.shields.io/badge/tests-23%2F23%20passing-brightgreen.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 **TensorEdge-Vision** is an end-to-end, production-grade deep learning systems framework engineered for real-time industrial surface inspection, micro-defect detection, and sub-pixel anomaly segmentation. Built using **subclassed TensorFlow 2.x architectures**, low-level **`tf.GradientTape`** custom execution loops, **XLA graph acceleration**, and **calibration-aware INT8 quantization**, the engine is optimized to deliver low-latency inference (>50 FPS on standard edge CPUs, >200 FPS on edge accelerators) under strict memory bounds (<50MB RAM).
@@ -62,6 +63,19 @@ Standard supervised semantic segmentation models fail in industrial inspection d
 - **Asynchronous Dynamic Batcher (`AsyncDynamicBatcher`):** A producer-consumer async queue aggregates concurrent HTTP requests into micro-batches within an 8ms latency bound, maximizing CPU/GPU hardware utilization.
 - **Defect Contour Extraction:** Thresholds spatial error heatmaps into discrete polygon bounding boxes (`xmin, ymin, xmax, ymax, area, confidence`).
 - **Prometheus Telemetry:** Exposes `/metrics` with p50, p95, and p99 inference latency gauges, request counters, and anomaly detection frequencies.
+
+### 6. Neural Saliency & Grad-CAM Model Explainability
+- **Gradient-Weighted Saliency (`GradCAMExplainer`):** Employs low-level `tf.GradientTape` hooks targeting intermediate convolutional feature maps ($A \in \mathbb{R}^{B \times H' \times W' \times C}$) to extract channel-wise importance gradients ($\alpha_k = \frac{1}{Z}\sum_{i,j}\frac{\partial y}{\partial A_{i,j}^k}$).
+- **Dual Visual Interpretability:** Evaluates **Structural Reconstruction Residuals** against **Neural Grad-CAM Attention Maps** to isolate false positives and provide verifiable defect attribution.
+
+### 7. MVTec AD Industrial Benchmark Adapter
+- **Multi-Class Factory Floor Support (`MVTecDatasetAdapter`):** Automated discovery and parsing for real-world manufacturing benchmarks (e.g. `bottle`, `cable`, `capsule`, `metal_nut`, `pill`, `transistor`), automatically pairing defect evaluation splits with ground-truth binary defect masks.
+
+### 8. Interactive Real-Time Web Dashboard
+- **Glassmorphic Ingress Console:** Served at `GET /` on the FastAPI server with pre-loaded surface presets (Wafer, Brushed Metal, Micro-Scratch, Pinhole Void, Fracture, Oil Contamination), interactive sensitivity threshold sliders, and real-time bounding box telemetry.
+
+### 9. Multi-Version CI/CD Pipeline
+- **Automated Matrix Testing:** GitHub Actions workflow executing across Python 3.10, 3.11, and 3.12, verifying lint quality (Ruff), the complete 23-test test suite, and TFLite edge model export integrity.
 
 ---
 
@@ -211,20 +225,22 @@ uvicorn tensoredge.serving.app:app --host 0.0.0.0 --port 8000 --reload
 
 ## 🧪 Test Suite & Verification
 
-The repository includes a comprehensive 18-test test suite testing every tier of the systems stack:
+The repository includes a comprehensive 23-test test suite verifying every tier of the systems stack:
 - `tests/test_layers.py`: Subclassed layer tensor shapes, Spatial Attention activations, and Keras config serialization.
 - `tests/test_model.py`: Multi-task forward outputs, gradient non-saturation, and anomaly map normalization.
 - `tests/test_losses.py`: SSIM structural loss bounds, Focal binary loss numerical stability, and composite loss scaling.
 - `tests/test_data.py`: Stochastic defect synthesis, ground-truth mask alignment, TFRecord binary roundtrip, and vectorized `tf.data` pipelines.
+- `tests/test_mvtec.py`: Automated discovery, parsing, and ground-truth pairing for the MVTec AD manufacturing benchmark.
+- `tests/test_explainability.py`: Grad-CAM feature map gradients, activation normalization, and dual explainability reports.
 - `tests/test_edge.py`: TFLite conversion, interpreter tensor allocation, and latency profiling.
-- `tests/test_serving.py`: FastAPI `/health`, `/metadata`, `/metrics`, and `/predict` endpoints.
+- `tests/test_serving.py`: FastAPI `/health`, `/metadata`, `/metrics`, `/predict`, `/api/sample`, and dashboard `/` endpoints.
 
 ```bash
 # Run pytest with full verbosity
 pytest -v tests/
 ```
 ```
-======================= 18 passed in 18.42s =======================
+================== 23 passed, 2 warnings in 63.30s ==================
 ```
 
 ---

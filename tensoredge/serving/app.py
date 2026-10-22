@@ -13,10 +13,12 @@ import numpy as np
 from PIL import Image
 from fastapi import FastAPI, File, UploadFile, Query, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 import tensorflow as tf
 
 from tensoredge.core.model import TensorEdgeAnomalyNet
+from tensoredge.data.synthetic import SyntheticDefectGenerator
 from tensoredge.serving.schemas import (
     HealthResponse,
     InferenceResponse,
@@ -128,6 +130,54 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Static file serving & Web Dashboard
+STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
+if os.path.exists(STATIC_DIR):
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+sample_generator = SyntheticDefectGenerator(height=128, width=128, seed=42)
+
+
+@app.get("/", include_in_schema=False)
+async def serve_dashboard():
+    """Serves the real-time glassmorphic industrial inspection web dashboard."""
+    index_path = os.path.join(STATIC_DIR, "index.html")
+    if os.path.exists(index_path):
+        return FileResponse(index_path)
+    return JSONResponse({"message": "TensorEdge-Vision API is active. Visit /docs for OpenAPI specifications."})
+
+
+@app.get("/api/sample/{sample_type}", include_in_schema=False)
+async def get_preset_sample(sample_type: str):
+    """Generates and streams preset inspection surface samples (wafer, alloy, scratch, void, crack, stain)."""
+    gen = sample_generator
+    surface = gen.generate_surface_texture()
+
+    if sample_type == "wafer_nominal":
+        # Force wafer grid
+        base = np.zeros((128, 128, 3), dtype=np.float32) + 0.35
+        base[::20, :, :] += 0.2
+        base[:, ::20, :] += 0.2
+        img = np.clip(base + gen.rng.normal(0, 0.02, size=base.shape), 0.0, 1.0)
+    elif sample_type == "brushed_metal":
+        img = surface
+    elif sample_type == "scratch_defect":
+        img, _ = gen.inject_scratch(surface)
+    elif sample_type == "void_defect":
+        img, _ = gen.inject_void(surface)
+    elif sample_type == "crack_defect":
+        img, _ = gen.inject_crack(surface)
+    elif sample_type == "stain_defect":
+        img, _ = gen.inject_stain(surface)
+    else:
+        img, _, _, _ = gen.generate_sample(is_anomalous=True)
+
+    img_uint8 = (np.clip(img, 0.0, 1.0) * 255.0).astype(np.uint8)
+    pil_img = Image.fromarray(img_uint8)
+    buf = io.BytesIO()
+    pil_img.save(buf, format="PNG")
+    return Response(content=buf.getvalue(), media_type="image/png")
 
 
 def preprocess_image(image_bytes: bytes, target_shape=(128, 128)) -> np.ndarray:
