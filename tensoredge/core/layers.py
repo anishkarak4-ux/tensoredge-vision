@@ -3,7 +3,8 @@ Custom Subclassed TensorFlow Keras Layers for TensorEdge-Vision.
 Includes Spatial Attention, Residual Blocks, and Multi-Task Latent Fusion.
 """
 
-from typing import Dict, Any, Optional
+from typing import Any
+
 import tensorflow as tf
 
 
@@ -14,7 +15,7 @@ class SpatialAttention(tf.keras.layers.Layer):
     Computes inter-spatial relationships across feature maps to highlight defect regions.
     """
 
-    def __init__(self, kernel_size: int = 7, name: Optional[str] = None, **kwargs):
+    def __init__(self, kernel_size: int = 7, name: str | None = None, **kwargs):
         super().__init__(name=name, **kwargs)
         if kernel_size not in (3, 7):
             raise ValueError("SpatialAttention kernel_size must be 3 or 7")
@@ -33,7 +34,7 @@ class SpatialAttention(tf.keras.layers.Layer):
         )
         super().build(input_shape)
 
-    def call(self, inputs, training: Optional[bool] = None):
+    def call(self, inputs, training: bool | None = None):
         # inputs shape: [batch, height, width, channels]
         avg_pool = tf.reduce_mean(inputs, axis=-1, keepdims=True)
         max_pool = tf.reduce_max(inputs, axis=-1, keepdims=True)
@@ -41,7 +42,7 @@ class SpatialAttention(tf.keras.layers.Layer):
         scale = self.conv(concat)
         return inputs * scale
 
-    def get_config(self) -> Dict[str, Any]:
+    def get_config(self) -> dict[str, Any]:
         config = super().get_config()
         config.update({"kernel_size": self.kernel_size})
         return config
@@ -57,7 +58,7 @@ class PatchEmbedding2D(tf.keras.layers.Layer):
         self,
         patch_size: int = 4,
         embed_dim: int = 64,
-        name: Optional[str] = None,
+        name: str | None = None,
         **kwargs,
     ):
         super().__init__(name=name, **kwargs)
@@ -79,11 +80,11 @@ class PatchEmbedding2D(tf.keras.layers.Layer):
         )
         super().build(input_shape)
 
-    def call(self, inputs, training: Optional[bool] = None):
+    def call(self, inputs, training: bool | None = None):
         x = self.proj(inputs)
         return self.norm(x)
 
-    def get_config(self) -> Dict[str, Any]:
+    def get_config(self) -> dict[str, Any]:
         config = super().get_config()
         config.update({
             "patch_size": self.patch_size,
@@ -106,7 +107,7 @@ class ResidualConvBlock(tf.keras.layers.Layer):
         strides: int = 1,
         use_attention: bool = True,
         dropout_rate: float = 0.0,
-        name: Optional[str] = None,
+        name: str | None = None,
         **kwargs,
     ):
         super().__init__(name=name, **kwargs)
@@ -170,7 +171,7 @@ class ResidualConvBlock(tf.keras.layers.Layer):
 
         super().build(input_shape)
 
-    def call(self, inputs, training: Optional[bool] = None):
+    def call(self, inputs, training: bool | None = None):
         residual = self.shortcut(inputs, training=training)
 
         x = self.conv1(inputs)
@@ -189,7 +190,7 @@ class ResidualConvBlock(tf.keras.layers.Layer):
         out = tf.nn.gelu(x + residual)
         return out
 
-    def get_config(self) -> Dict[str, Any]:
+    def get_config(self) -> dict[str, Any]:
         config = super().get_config()
         config.update({
             "filters": self.filters,
@@ -211,7 +212,7 @@ class BottleneckFusion(tf.keras.layers.Layer):
         self,
         latent_dim: int = 128,
         projection_dim: int = 64,
-        name: Optional[str] = None,
+        name: str | None = None,
         **kwargs,
     ):
         super().__init__(name=name, **kwargs)
@@ -241,7 +242,7 @@ class BottleneckFusion(tf.keras.layers.Layer):
         )
         super().build(input_shape)
 
-    def call(self, inputs, training: Optional[bool] = None):
+    def call(self, inputs, training: bool | None = None):
         # spatial shape: [B, H, W, C]
         pooled = self.global_pool(inputs)
         latent = self.dense_latent(pooled)
@@ -253,7 +254,7 @@ class BottleneckFusion(tf.keras.layers.Layer):
 
         return latent, proj
 
-    def get_config(self) -> Dict[str, Any]:
+    def get_config(self) -> dict[str, Any]:
         config = super().get_config()
         config.update({
             "latent_dim": self.latent_dim,

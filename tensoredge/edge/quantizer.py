@@ -3,8 +3,10 @@ TFLite Edge Quantization and Model Compression Engine.
 Supports FP32 baseline, Float16 PTQ, and INT8 Calibration-Aware Quantization.
 """
 
-from typing import Dict, Any, Generator, Tuple, Optional, List
 import os
+from collections.abc import Generator
+from typing import Any
+
 import numpy as np
 import tensorflow as tf
 
@@ -19,7 +21,7 @@ class TFLiteEdgeQuantizer:
     def __init__(
         self,
         model: TensorEdgeAnomalyNet,
-        input_shape: Tuple[int, int, int] = (128, 128, 3),
+        input_shape: tuple[int, int, int] = (128, 128, 3),
     ):
         self.model = model
         self.input_shape = input_shape
@@ -30,7 +32,7 @@ class TFLiteEdgeQuantizer:
         concrete_func = serve_fn.get_concrete_function()
         return concrete_func
 
-    def export_fp32(self, output_path: str) -> Dict[str, Any]:
+    def export_fp32(self, output_path: str) -> dict[str, Any]:
         """Exports unquantized FP32 baseline TFLite model."""
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
         concrete_func = self._get_concrete_func()
@@ -53,7 +55,7 @@ class TFLiteEdgeQuantizer:
             "size_mb": size_bytes / (1024 * 1024),
         }
 
-    def export_fp16(self, output_path: str) -> Dict[str, Any]:
+    def export_fp16(self, output_path: str) -> dict[str, Any]:
         """Exports Float16 post-training quantized TFLite model (~2x compression)."""
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
         concrete_func = self._get_concrete_func()
@@ -83,7 +85,7 @@ class TFLiteEdgeQuantizer:
         output_path: str,
         calibration_images: np.ndarray,
         num_calibration_samples: int = 100,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Exports full INT8 quantized TFLite model using representative dataset calibration (~4x compression).
         """
@@ -92,7 +94,7 @@ class TFLiteEdgeQuantizer:
 
         calib_data = calibration_images[:num_calibration_samples].astype(np.float32)
 
-        def representative_dataset_gen() -> Generator[List[np.ndarray], None, None]:
+        def representative_dataset_gen() -> Generator[list[np.ndarray], None, None]:
             for i in range(len(calib_data)):
                 # Yield single sample with batch dimension: [1, H, W, 3]
                 yield [calib_data[i : i + 1]]

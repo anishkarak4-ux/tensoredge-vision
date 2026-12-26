@@ -2,14 +2,12 @@
 Unit tests for custom loss functions.
 """
 
-import pytest
-import numpy as np
 import tensorflow as tf
 
 from tensoredge.core.losses import (
-    StructuralSimilarityLoss,
     FocalAnomalyLoss,
     MultiTaskCompositeLoss,
+    StructuralSimilarityLoss,
 )
 
 

@@ -2,7 +2,6 @@
 Pydantic v2 Schemas for TensorEdge-Vision API.
 """
 
-from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
 
 
@@ -27,12 +26,12 @@ class InferenceResponse(BaseModel):
     anomaly_score: float = Field(..., description="Predicted frame anomaly score [0.0, 1.0]")
     threshold: float = Field(..., description="Operating decision threshold")
     inference_time_ms: float = Field(..., description="Execution latency in milliseconds")
-    defect_bounding_boxes: List[DefectBoundingBox] = Field(default_factory=list)
-    heatmap_base64: Optional[str] = Field(None, description="Base64 encoded PNG anomaly heatmap")
+    defect_bounding_boxes: list[DefectBoundingBox] = Field(default_factory=list)
+    heatmap_base64: str | None = Field(None, description="Base64 encoded PNG anomaly heatmap")
 
 
 class BatchInferenceResponse(BaseModel):
-    results: List[InferenceResponse]
+    results: list[InferenceResponse]
     batch_size: int
     total_time_ms: float
     effective_throughput_fps: float
@@ -40,7 +39,7 @@ class BatchInferenceResponse(BaseModel):
 
 class ModelMetadataResponse(BaseModel):
     model_name: str
-    input_shape: List[int]
+    input_shape: list[int]
     total_parameters: int
     quantization: str
     operating_threshold: float

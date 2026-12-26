@@ -3,9 +3,10 @@ High-Throughput tf.data Pipeline with Vectorized TensorFlow Image Augmentations.
 Leverages tf.data.AUTOTUNE, multi-threaded mapping, and deterministic batching.
 """
 
-from typing import Dict, Any, Tuple, Optional
-import tensorflow as tf
+from typing import Any
+
 import numpy as np
+import tensorflow as tf
 
 
 class AugmentationPipeline:
@@ -19,7 +20,7 @@ class AugmentationPipeline:
         flip_horizontal: bool = True,
         flip_vertical: bool = True,
         brightness_delta: float = 0.08,
-        contrast_range: Tuple[float, float] = (0.85, 1.15),
+        contrast_range: tuple[float, float] = (0.85, 1.15),
     ):
         self.flip_horizontal = flip_horizontal
         self.flip_vertical = flip_vertical
@@ -29,19 +30,19 @@ class AugmentationPipeline:
     @tf.function
     def augment(
         self,
-        inputs: Dict[str, tf.Tensor],
-        targets: Dict[str, tf.Tensor],
-    ) -> Tuple[Dict[str, tf.Tensor], Dict[str, tf.Tensor]]:
+        inputs: dict[str, tf.Tensor],
+        targets: dict[str, tf.Tensor],
+    ) -> tuple[dict[str, tf.Tensor], dict[str, tf.Tensor]]:
         image = inputs["image"]
         mask = targets["mask"]
 
         # Synchronized geometric transformations (must apply identical flips to image and mask)
-        if self.flip_horizontal:
+        if self.flip_horizontal:  # noqa: SIM102 - Python flag stays outside the tensor condition
             if tf.random.uniform(()) > 0.5:
                 image = tf.image.flip_left_right(image)
                 mask = tf.image.flip_left_right(mask)
 
-        if self.flip_vertical:
+        if self.flip_vertical:  # noqa: SIM102 - Python flag stays outside the tensor condition
             if tf.random.uniform(()) > 0.5:
                 image = tf.image.flip_up_down(image)
                 mask = tf.image.flip_up_down(mask)
@@ -73,7 +74,7 @@ def create_tfdata_pipeline(
     batch_size: int = 32,
     is_training: bool = True,
     shuffle_buffer: int = 1024,
-    augment_config: Optional[Dict[str, Any]] = None,
+    augment_config: dict[str, Any] | None = None,
 ) -> tf.data.Dataset:
     """
     Constructs an optimized tf.data.Dataset from numpy in-memory buffers.

@@ -2,8 +2,6 @@
 Unit tests for TensorEdgeAnomalyNet model architecture.
 """
 
-import pytest
-import numpy as np
 import tensorflow as tf
 
 from tensoredge.core.model import TensorEdgeAnomalyNet

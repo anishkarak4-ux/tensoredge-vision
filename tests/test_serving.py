@@ -3,10 +3,10 @@ Unit tests for FastAPI serving endpoints and dynamic batcher.
 """
 
 import io
+
 import pytest
-import numpy as np
-from PIL import Image
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from tensoredge.serving.app import app
 

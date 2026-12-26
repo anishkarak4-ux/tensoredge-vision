@@ -4,7 +4,8 @@ Includes Structural Similarity (SSIM) Loss, Focal Binary Loss,
 and Multi-Task Homoscedastic Uncertainty Weighting.
 """
 
-from typing import Dict, Any, Optional
+from typing import Any
+
 import tensorflow as tf
 
 
@@ -39,7 +40,7 @@ class StructuralSimilarityLoss(tf.keras.losses.Loss):
         )
         return tf.reduce_mean(1.0 - ssim_val)
 
-    def get_config(self) -> Dict[str, Any]:
+    def get_config(self) -> dict[str, Any]:
         config = super().get_config()
         config.update({
             "max_val": self.max_val,
@@ -90,7 +91,7 @@ class FocalAnomalyLoss(tf.keras.losses.Loss):
 
         return tf.reduce_mean(focal_weight * bce)
 
-    def get_config(self) -> Dict[str, Any]:
+    def get_config(self) -> dict[str, Any]:
         config = super().get_config()
         config.update({
             "alpha": self.alpha,
@@ -141,9 +142,9 @@ class MultiTaskCompositeLoss(tf.keras.losses.Loss):
 
     def compute_loss_dict(
         self,
-        targets: Dict[str, tf.Tensor],
-        predictions: Dict[str, tf.Tensor],
-    ) -> Dict[str, tf.Tensor]:
+        targets: dict[str, tf.Tensor],
+        predictions: dict[str, tf.Tensor],
+    ) -> dict[str, tf.Tensor]:
         """Calculates total loss and individual loss components."""
         image_true = targets["image"]
         label_true = targets["label"]
@@ -191,13 +192,13 @@ class MultiTaskCompositeLoss(tf.keras.losses.Loss):
 
     def call(
         self,
-        targets: Dict[str, tf.Tensor],
-        predictions: Dict[str, tf.Tensor],
+        targets: dict[str, tf.Tensor],
+        predictions: dict[str, tf.Tensor],
     ) -> tf.Tensor:
         loss_dict = self.compute_loss_dict(targets, predictions)
         return loss_dict["total_loss"]
 
-    def get_config(self) -> Dict[str, Any]:
+    def get_config(self) -> dict[str, Any]:
         config = super().get_config()
         config.update({
             "w_ssim": self.w_ssim,

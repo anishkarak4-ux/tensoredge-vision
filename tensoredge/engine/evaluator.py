@@ -4,10 +4,15 @@ Computes Frame AUROC, Average Precision (PR-AUC), Optimal F1 Thresholding,
 Pixel-Level Anomaly Localization IoU, and Structural Reconstruction Fidelity (PSNR, SSIM).
 """
 
-from typing import Dict, Any, Tuple, Optional
+from typing import Any
+
 import numpy as np
 import tensorflow as tf
-from sklearn.metrics import roc_auc_score, average_precision_score, precision_recall_curve
+from sklearn.metrics import (
+    average_precision_score,
+    precision_recall_curve,
+    roc_auc_score,
+)
 
 from tensoredge.core.model import TensorEdgeAnomalyNet
 
@@ -24,9 +29,9 @@ class AnomalyEvaluator:
         self,
         test_images: np.ndarray,
         test_labels: np.ndarray,
-        test_masks: Optional[np.ndarray] = None,
+        test_masks: np.ndarray | None = None,
         batch_size: int = 32,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Executes comprehensive model evaluation over test dataset.
         """

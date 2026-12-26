@@ -2,15 +2,14 @@
 Unit tests for custom subclassed TensorFlow layers.
 """
 
-import pytest
 import numpy as np
 import tensorflow as tf
 
 from tensoredge.core.layers import (
-    SpatialAttention,
+    BottleneckFusion,
     PatchEmbedding2D,
     ResidualConvBlock,
-    BottleneckFusion,
+    SpatialAttention,
 )
 
 

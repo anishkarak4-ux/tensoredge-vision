@@ -3,13 +3,13 @@ Unit tests for TFLite quantization, export, and runtime inference.
 """
 
 import os
-import pytest
+
 import numpy as np
 import tensorflow as tf
 
 from tensoredge.core.model import TensorEdgeAnomalyNet
-from tensoredge.edge.quantizer import TFLiteEdgeQuantizer
 from tensoredge.edge.profiler import EdgeHardwareProfiler
+from tensoredge.edge.quantizer import TFLiteEdgeQuantizer
 
 
 def test_tflite_fp32_export_and_execution(tmp_path):

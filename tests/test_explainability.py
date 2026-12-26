@@ -2,7 +2,6 @@
 Unit tests for Grad-CAM explainability and neural saliency engine.
 """
 
-import pytest
 import numpy as np
 import tensorflow as tf
 

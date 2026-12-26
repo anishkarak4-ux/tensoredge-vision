@@ -3,4 +3,4 @@
 from tensoredge.serving.app import app
 from tensoredge.serving.batcher import AsyncDynamicBatcher
 
-__all__ = ["app", "AsyncDynamicBatcher"]
+__all__ = ["AsyncDynamicBatcher", "app"]

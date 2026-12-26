@@ -3,13 +3,12 @@ Unit tests for procedural synthetic data generation, tf.data pipeline, and TFRec
 """
 
 import os
-import pytest
-import numpy as np
-import tensorflow as tf
 
+import numpy as np
+
+from tensoredge.data.dataset import create_tfdata_pipeline
 from tensoredge.data.synthetic import SyntheticDefectGenerator
 from tensoredge.data.tfrecords import TFRecordPipeline
-from tensoredge.data.dataset import create_tfdata_pipeline
 
 
 def test_synthetic_defect_generator_shapes_and_types():
