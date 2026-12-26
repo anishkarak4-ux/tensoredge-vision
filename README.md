@@ -44,7 +44,7 @@ flowchart TD
 
 Training minimizes a weighted sum of four losses:
 
-$$\mathcal{L} = 0.5\,\mathcal{L}_{\text{SSIM}} + 0.3\,\mathcal{L}_{\text{L1}} + 0.2\,\mathcal{L}_{\text{focal}} + 0.1\,\mathcal{L}_{\text{latent}}$$
+$$\mathcal{L} = 0.5 \mathcal{L}_{\text{SSIM}} + 0.3 \mathcal{L}_{\text{L1}} + 0.2 \mathcal{L}_{\text{focal}} + 0.1 \mathcal{L}_{\text{latent}}$$
 
 | Loss | Purpose |
 | :--- | :--- |
