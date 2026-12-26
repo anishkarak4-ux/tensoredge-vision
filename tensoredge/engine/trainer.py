@@ -4,13 +4,13 @@ Features XLA Graph Compilation, Gradient Clipping, Multi-Task Metric Tracking,
 and Deterministic State Checkpointing.
 """
 
-from typing import Dict, Any, Optional, List
-import time
 import os
+import time
+
 import tensorflow as tf
 
-from tensoredge.core.model import TensorEdgeAnomalyNet
 from tensoredge.core.losses import MultiTaskCompositeLoss
+from tensoredge.core.model import TensorEdgeAnomalyNet
 
 
 class CustomTrainer:
@@ -51,8 +51,8 @@ class CustomTrainer:
         self.val_step = tf.function(self._val_step_impl, jit_compile=self.jit_compile)
 
     def _train_step_impl(
-        self, inputs: Dict[str, tf.Tensor], targets: Dict[str, tf.Tensor]
-    ) -> Dict[str, tf.Tensor]:
+        self, inputs: dict[str, tf.Tensor], targets: dict[str, tf.Tensor]
+    ) -> dict[str, tf.Tensor]:
         """Low-level gradient step recorded under tf.GradientTape."""
         with tf.GradientTape() as tape:
             predictions = self.model(inputs["image"], training=True)
@@ -77,8 +77,8 @@ class CustomTrainer:
         return losses
 
     def _val_step_impl(
-        self, inputs: Dict[str, tf.Tensor], targets: Dict[str, tf.Tensor]
-    ) -> Dict[str, tf.Tensor]:
+        self, inputs: dict[str, tf.Tensor], targets: dict[str, tf.Tensor]
+    ) -> dict[str, tf.Tensor]:
         """Inference step for validation evaluation."""
         predictions = self.model(inputs["image"], training=False)
         losses = self.loss_fn.compute_loss_dict(targets, predictions)
@@ -110,10 +110,10 @@ class CustomTrainer:
         train_ds: tf.data.Dataset,
         val_ds: tf.data.Dataset,
         epochs: int = 20,
-        checkpoint_dir: Optional[str] = None,
+        checkpoint_dir: str | None = None,
         early_stopping_patience: int = 5,
         verbose: bool = True,
-    ) -> Dict[str, List[float]]:
+    ) -> dict[str, list[float]]:
         """
         Executes complete training across epochs with early stopping.
         """

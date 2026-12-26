@@ -3,10 +3,10 @@ High-Performance TFRecord Serialization and Deserialization Pipeline.
 Enables zero-copy I/O throughput and binary storage efficiency for large-scale training.
 """
 
-from typing import Tuple, List, Optional, Dict
 import os
-import tensorflow as tf
+
 import numpy as np
+import tensorflow as tf
 
 
 def _bytes_feature(value: bytes) -> tf.train.Feature:
@@ -30,7 +30,7 @@ class TFRecordPipeline:
     and deserializing them into high-speed tf.data pipelines.
     """
 
-    def __init__(self, image_shape: Tuple[int, int, int] = (128, 128, 3)):
+    def __init__(self, image_shape: tuple[int, int, int] = (128, 128, 3)):
         self.image_shape = image_shape
 
     def serialize_example(
@@ -63,7 +63,7 @@ class TFRecordPipeline:
         images: np.ndarray,
         masks: np.ndarray,
         labels: np.ndarray,
-        defect_types: List[str],
+        defect_types: list[str],
     ) -> int:
         """Writes an array of samples into a TFRecord file on disk."""
         os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -84,7 +84,7 @@ class TFRecordPipeline:
 
         return count
 
-    def parse_example_fn(self, example_proto: tf.Tensor) -> Tuple[Dict[str, tf.Tensor], Dict[str, tf.Tensor]]:
+    def parse_example_fn(self, example_proto: tf.Tensor) -> tuple[dict[str, tf.Tensor], dict[str, tf.Tensor]]:
         """
         Parses a single tf.train.Example from binary record.
         Returns:

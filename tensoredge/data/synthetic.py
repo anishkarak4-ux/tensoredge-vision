@@ -5,10 +5,9 @@ brushed metallic sheet, PCB traces) and stochastic micro-defects (scratches,
 voids, micro-cracks, contamination stains).
 """
 
-from typing import Tuple, List, Optional
-import math
-import numpy as np
+
 import cv2
+import numpy as np
 
 
 class SyntheticDefectGenerator:
@@ -21,7 +20,7 @@ class SyntheticDefectGenerator:
         self,
         height: int = 128,
         width: int = 128,
-        seed: Optional[int] = 42,
+        seed: int | None = 42,
     ):
         self.height = height
         self.width = width
@@ -68,7 +67,7 @@ class SyntheticDefectGenerator:
         surface += self.rng.normal(0.0, 0.015, size=surface.shape)
         return np.clip(surface.astype(np.float32), 0.0, 1.0)
 
-    def inject_scratch(self, image: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    def inject_scratch(self, image: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Injects a stochastic curved scratch defect."""
         img = image.copy()
         mask = np.zeros((self.height, self.width), dtype=np.uint8)
@@ -91,7 +90,7 @@ class SyntheticDefectGenerator:
         img = img * (1.0 - mask_f) + intensity * mask_f
         return np.clip(img, 0.0, 1.0), (mask > 0).astype(np.float32)
 
-    def inject_void(self, image: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    def inject_void(self, image: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Injects a dark pitting micro-cavity or pinhole void defect."""
         img = image.copy()
         mask = np.zeros((self.height, self.width), dtype=np.uint8)
@@ -109,7 +108,7 @@ class SyntheticDefectGenerator:
         img = img * (1.0 - 0.85 * mask_f)
         return np.clip(img, 0.0, 1.0), (mask > 0).astype(np.float32)
 
-    def inject_crack(self, image: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    def inject_crack(self, image: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Injects a branching stochastic micro-crack."""
         img = image.copy()
         mask = np.zeros((self.height, self.width), dtype=np.uint8)
@@ -133,7 +132,7 @@ class SyntheticDefectGenerator:
         img = img * (1.0 - 0.7 * mask_f)
         return np.clip(img, 0.0, 1.0), (mask > 0).astype(np.float32)
 
-    def inject_stain(self, image: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    def inject_stain(self, image: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Injects an organic contamination blotch or oil stain."""
         img = image.copy()
         mask = np.zeros((self.height, self.width), dtype=np.uint8)
@@ -155,7 +154,7 @@ class SyntheticDefectGenerator:
 
     def generate_sample(
         self, is_anomalous: bool = False
-    ) -> Tuple[np.ndarray, np.ndarray, float, str]:
+    ) -> tuple[np.ndarray, np.ndarray, float, str]:
         """
         Generates a single industrial surface inspection sample.
         Returns:
@@ -187,7 +186,7 @@ class SyntheticDefectGenerator:
 
     def generate_batch(
         self, num_samples: int, anomaly_ratio: float = 0.5
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, List[str]]:
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str]]:
         """
         Generates a batch of synthetic samples.
         """

@@ -3,9 +3,10 @@ Visual Diagnostic Utilities: Heatmap Colormaps, Anomaly Overlays,
 Contour Bounding Box Extraction, and Image Base64 Serialization.
 """
 
-from typing import List, Dict, Tuple, Any
 import base64
 import io
+from typing import Any
+
 import cv2
 import numpy as np
 from PIL import Image
@@ -49,7 +50,7 @@ def extract_defect_bounding_boxes(
     heatmap: np.ndarray,
     threshold: float = 0.35,
     min_area: int = 12,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """
     Finds localized defect regions in an anomaly heatmap and extracts bounding boxes.
     """
@@ -61,7 +62,7 @@ def extract_defect_bounding_boxes(
     binary_mask = (hm >= threshold).astype(np.uint8) * 255
     contours, _ = cv2.findContours(binary_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
-    boxes: List[Dict[str, Any]] = []
+    boxes: list[dict[str, Any]] = []
     for cnt in contours:
         area = int(cv2.contourArea(cnt))
         if area >= min_area:

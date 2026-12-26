@@ -1,0 +1,2 @@
+# Match python_requires in setup.py so fixes stay compatible with Python 3.10
+target-version = "py310"

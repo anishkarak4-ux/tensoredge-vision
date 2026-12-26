@@ -3,7 +3,8 @@ Subclassed Custom Learning Rate Schedules.
 Implements Linear Warmup followed by Cosine Annealing Decay for stable convergence.
 """
 
-from typing import Dict, Any
+from typing import Any
+
 import numpy as np
 import tensorflow as tf
 
@@ -52,7 +53,7 @@ class CosineDecayWithWarmup(tf.keras.optimizers.schedules.LearningRateSchedule):
 
         return tf.where(step < self.warmup_steps, warmup_lr, decayed_lr)
 
-    def get_config(self) -> Dict[str, Any]:
+    def get_config(self) -> dict[str, Any]:
         return {
             "initial_learning_rate": float(self.initial_learning_rate.numpy())
             if isinstance(self.initial_learning_rate, tf.Tensor)

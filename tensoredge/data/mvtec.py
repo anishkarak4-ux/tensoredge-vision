@@ -4,12 +4,12 @@ Provides automated dataset discovery, multi-class defect loading,
 ground-truth mask alignment, and tf.data pipeline creation for industrial manufacturing benchmarks.
 """
 
-from typing import Tuple, List, Dict, Optional
-import os
 import glob
+import os
+
 import numpy as np
-from PIL import Image
 import tensorflow as tf
+from PIL import Image
 
 from tensoredge.data.dataset import create_tfdata_pipeline
 
@@ -23,12 +23,12 @@ class MVTecDatasetAdapter:
     def __init__(
         self,
         root_dir: str,
-        target_shape: Tuple[int, int] = (128, 128),
+        target_shape: tuple[int, int] = (128, 128),
     ):
         self.root_dir = root_dir
         self.target_shape = target_shape
 
-    def discover_categories(self) -> List[str]:
+    def discover_categories(self) -> list[str]:
         """Scans the root directory for valid MVTec AD category folders."""
         if not os.path.exists(self.root_dir):
             return []
@@ -47,7 +47,7 @@ class MVTecDatasetAdapter:
         self,
         category: str,
         split: str = "train",
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, List[str]]:
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str]]:
         """
         Loads images, ground-truth masks, and labels for a specific MVTec category.
         Returns:
@@ -60,10 +60,10 @@ class MVTecDatasetAdapter:
         if not os.path.exists(cat_path):
             raise FileNotFoundError(f"Category '{category}' not found under {self.root_dir}")
 
-        images_list: List[np.ndarray] = []
-        masks_list: List[np.ndarray] = []
-        labels_list: List[float] = []
-        defect_types_list: List[str] = []
+        images_list: list[np.ndarray] = []
+        masks_list: list[np.ndarray] = []
+        labels_list: list[float] = []
+        defect_types_list: list[str] = []
 
         h, w = self.target_shape
 
@@ -138,7 +138,7 @@ class MVTecDatasetAdapter:
         category: str,
         split: str = "train",
         batch_size: int = 32,
-        is_training: Optional[bool] = None,
+        is_training: bool | None = None,
     ) -> tf.data.Dataset:
         """Loads category split and constructs an optimized tf.data.Dataset."""
         if is_training is None:

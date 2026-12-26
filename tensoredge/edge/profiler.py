@@ -4,11 +4,12 @@ Measures latency distribution (p50, p95, p99), frame throughput (FPS),
 memory allocation, and comparative quantization speedups.
 """
 
-from typing import Dict, Any, List, Optional
-import time
 import os
-import psutil
+import time
+from typing import Any
+
 import numpy as np
+import psutil
 import tensorflow as tf
 
 
@@ -26,7 +27,7 @@ class EdgeHardwareProfiler:
         sample_image: np.ndarray,
         num_warmup: int = 15,
         num_iterations: int = 100,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Executes micro-benchmarks on a TFLite model using the standard TensorFlow Lite Interpreter.
         """
@@ -38,7 +39,6 @@ class EdgeHardwareProfiler:
         interpreter.allocate_tensors()
 
         input_details = interpreter.get_input_details()
-        output_details = interpreter.get_output_details()
 
         # Format test input tensor
         test_tensor = sample_image.astype(input_details[0]["dtype"])
@@ -51,7 +51,7 @@ class EdgeHardwareProfiler:
             interpreter.invoke()
 
         # Profiling phase
-        latencies_ms: List[float] = []
+        latencies_ms: list[float] = []
         process = psutil.Process(os.getpid())
         mem_before_mb = process.memory_info().rss / (1024 * 1024)
 
@@ -81,10 +81,10 @@ class EdgeHardwareProfiler:
 
     def compare_variants(
         self,
-        variants_dict: Dict[str, str],
+        variants_dict: dict[str, str],
         sample_image: np.ndarray,
         num_iterations: int = 100,
-    ) -> Dict[str, Dict[str, Any]]:
+    ) -> dict[str, dict[str, Any]]:
         """
         Runs comparative benchmarking across FP32, FP16, and INT8 models.
         """
@@ -101,12 +101,12 @@ class EdgeHardwareProfiler:
             fp32_latency = results["fp32"]["mean_latency_ms"]
             fp32_size = results["fp32"]["file_size_mb"]
 
-            for name in results:
-                results[name]["latency_speedup"] = round(
-                    fp32_latency / max(results[name]["mean_latency_ms"], 1e-6), 2
+            for metrics in results.values():
+                metrics["latency_speedup"] = round(
+                    fp32_latency / max(metrics["mean_latency_ms"], 1e-6), 2
                 )
-                results[name]["compression_ratio"] = round(
-                    fp32_size / max(results[name]["file_size_mb"], 1e-6), 2
+                metrics["compression_ratio"] = round(
+                    fp32_size / max(metrics["file_size_mb"], 1e-6), 2
                 )
 
         return results

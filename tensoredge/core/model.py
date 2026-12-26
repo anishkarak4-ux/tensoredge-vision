@@ -4,13 +4,13 @@ Combines Autoencoding Reconstruction, Spatial Attention Skip Connections,
 and Latent Contrastive Representation for Edge Defect Localization.
 """
 
-from typing import Dict, Any, Tuple, Optional
+from typing import Any
+
 import tensorflow as tf
 
 from tensoredge.core.layers import (
-    ResidualConvBlock,
-    SpatialAttention,
     BottleneckFusion,
+    ResidualConvBlock,
 )
 
 
@@ -137,8 +137,8 @@ class TensorEdgeAnomalyNet(tf.keras.Model):
     def call(
         self,
         inputs: tf.Tensor,
-        training: Optional[bool] = None,
-    ) -> Dict[str, tf.Tensor]:
+        training: bool | None = None,
+    ) -> dict[str, tf.Tensor]:
         # Stage 1: Level 1 (Full resolution)
         e1 = self.enc_block1(inputs, training=training)
         d1 = self.down1(e1)
@@ -204,7 +204,7 @@ class TensorEdgeAnomalyNet(tf.keras.Model):
 
         return norm_map
 
-    def get_config(self) -> Dict[str, Any]:
+    def get_config(self) -> dict[str, Any]:
         config = super().get_config()
         config.update({
             "base_filters": self.base_filters,
@@ -218,7 +218,7 @@ class TensorEdgeAnomalyNet(tf.keras.Model):
 
 def create_inference_signature(
     model: TensorEdgeAnomalyNet,
-    input_shape: Tuple[int, int, int] = (128, 128, 3),
+    input_shape: tuple[int, int, int] = (128, 128, 3),
 ):
     """
     Creates a concrete TensorFlow serving signature for production export.

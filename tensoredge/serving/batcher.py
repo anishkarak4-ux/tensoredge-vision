@@ -4,9 +4,11 @@ Aggregates concurrent incoming requests into micro-batches up to max_batch_size
 or max_latency_ms timeout to maximize GPU/CPU vectorization throughput.
 """
 
-from typing import List, Tuple, Any, Callable, Optional
 import asyncio
 import time
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
 
 
@@ -26,7 +28,7 @@ class AsyncDynamicBatcher:
 
     def __init__(
         self,
-        inference_fn: Callable[[np.ndarray], List[Any]],
+        inference_fn: Callable[[np.ndarray], list[Any]],
         max_batch_size: int = 16,
         max_latency_ms: float = 10.0,
     ):
@@ -35,7 +37,7 @@ class AsyncDynamicBatcher:
         self.max_latency_sec = max_latency_ms / 1000.0
 
         self.queue: asyncio.Queue[BatchRequest] = asyncio.Queue()
-        self.worker_task: Optional[asyncio.Task] = None
+        self.worker_task: asyncio.Task | None = None
         self.is_running: bool = False
 
     def start(self):
@@ -66,7 +68,7 @@ class AsyncDynamicBatcher:
             try:
                 # Wait for the first request in the batch
                 first_req = await self.queue.get()
-                batch: List[BatchRequest] = [first_req]
+                batch: list[BatchRequest] = [first_req]
                 deadline = time.time() + self.max_latency_sec
 
                 # Collect subsequent requests within the deadline window
@@ -94,7 +96,7 @@ class AsyncDynamicBatcher:
 
             except asyncio.CancelledError:
                 break
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - callers must always get a result or an error
                 # In case of batch failure, fail all futures in current batch
                 for req in batch:
                     if not req.future.done():

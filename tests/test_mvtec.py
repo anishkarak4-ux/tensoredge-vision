@@ -3,9 +3,8 @@ Unit tests for MVTec AD industrial benchmark dataset adapter.
 """
 
 import os
-import pytest
+
 import numpy as np
-import tensorflow as tf
 
 from tensoredge.data.mvtec import MVTecDatasetAdapter
 

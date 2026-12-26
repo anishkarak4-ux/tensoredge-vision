@@ -5,18 +5,17 @@ CustomTrainer with explicit tf.GradientTape, and saves checkpoints.
 """
 
 import argparse
-import os
-import yaml
-import numpy as np
-import tensorflow as tf
 
-from tensoredge.core.model import TensorEdgeAnomalyNet
+import tensorflow as tf
+import yaml
+
 from tensoredge.core.losses import MultiTaskCompositeLoss
 from tensoredge.core.lr_schedules import CosineDecayWithWarmup
-from tensoredge.data.synthetic import SyntheticDefectGenerator
+from tensoredge.core.model import TensorEdgeAnomalyNet
 from tensoredge.data.dataset import create_tfdata_pipeline
-from tensoredge.engine.trainer import CustomTrainer
+from tensoredge.data.synthetic import SyntheticDefectGenerator
 from tensoredge.engine.evaluator import AnomalyEvaluator
+from tensoredge.engine.trainer import CustomTrainer
 from tensoredge.utils.logger import get_logger
 
 logger = get_logger("tensoredge.train")
@@ -42,7 +41,7 @@ def main():
 
     logger.info(f"Generating {num_samples} procedural industrial inspection samples ({img_h}x{img_w})...")
     generator = SyntheticDefectGenerator(height=img_h, width=img_w, seed=42)
-    images, masks, labels, defect_types = generator.generate_batch(num_samples, anomaly_ratio=0.5)
+    images, masks, labels, _ = generator.generate_batch(num_samples, anomaly_ratio=0.5)
 
     # Train / Val split (80 / 20)
     val_split = config["data"]["val_split"]
@@ -113,7 +112,7 @@ def main():
     # Train
     checkpoint_dir = "models/checkpoints"
     logger.info(f"Starting training for {epochs} epochs...")
-    history = trainer.fit(
+    trainer.fit(
         train_ds=train_ds,
         val_ds=val_ds,
         epochs=epochs,

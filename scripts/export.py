@@ -6,9 +6,9 @@ and TensorFlow SavedModel formats.
 
 import argparse
 import os
-import yaml
-import numpy as np
+
 import tensorflow as tf
+import yaml
 
 from tensoredge.core.model import TensorEdgeAnomalyNet, create_inference_signature
 from tensoredge.data.synthetic import SyntheticDefectGenerator

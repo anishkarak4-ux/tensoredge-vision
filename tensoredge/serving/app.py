@@ -4,35 +4,34 @@ Features Asynchronous Dynamic Request Batching, Telemetry Metrics,
 Pixel-Level Defect Localization, and Real-Time Health Probes.
 """
 
-from typing import List, Optional
-from contextlib import asynccontextmanager
-import time
 import io
 import os
+import time
+from contextlib import asynccontextmanager
+
 import numpy as np
-from PIL import Image
-from fastapi import FastAPI, File, UploadFile, Query, HTTPException, status
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse, FileResponse, Response
-from fastapi.staticfiles import StaticFiles
 import tensorflow as tf
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.staticfiles import StaticFiles
+from PIL import Image
 
 from tensoredge.core.model import TensorEdgeAnomalyNet
 from tensoredge.data.synthetic import SyntheticDefectGenerator
+from tensoredge.serving.batcher import AsyncDynamicBatcher
 from tensoredge.serving.schemas import (
+    DefectBoundingBox,
     HealthResponse,
     InferenceResponse,
-    BatchInferenceResponse,
     ModelMetadataResponse,
-    DefectBoundingBox,
-)
-from tensoredge.serving.batcher import AsyncDynamicBatcher
-from tensoredge.utils.visualization import (
-    render_anomaly_overlay,
-    extract_defect_bounding_boxes,
-    encode_image_to_base64,
 )
 from tensoredge.utils.logger import get_logger
+from tensoredge.utils.visualization import (
+    encode_image_to_base64,
+    extract_defect_bounding_boxes,
+    render_anomaly_overlay,
+)
 
 logger = get_logger("tensoredge.serving")
 
@@ -49,7 +48,7 @@ state = {
 }
 
 
-def run_batch_inference(images: np.ndarray) -> List[dict]:
+def run_batch_inference(images: np.ndarray) -> list[dict]:
     """Synchronous batch inference function invoked by dynamic batcher."""
     model = state["model"]
     t0 = time.perf_counter()
@@ -187,10 +186,10 @@ def preprocess_image(image_bytes: bytes, target_shape=(128, 128)) -> np.ndarray:
         pil_img = pil_img.resize(target_shape, Image.Resampling.BILINEAR)
         img_arr = np.array(pil_img, dtype=np.float32) / 255.0
         return img_arr
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - any decode failure is a bad upload
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid image file: {str(e)}",
+            detail=f"Invalid image file: {e!s}",
         )
 
 
@@ -221,7 +220,7 @@ async def metadata():
 
 @app.post("/predict", response_model=InferenceResponse)
 async def predict(
-    file: UploadFile = File(...),
+    file: UploadFile = File(...),  # noqa: B008 - standard FastAPI pattern
     return_heatmap: bool = Query(False, description="Include base64 PNG overlay in response"),
 ):
     """

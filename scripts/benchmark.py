@@ -5,10 +5,10 @@ Outputs structured JSON and Markdown diagnostic reports.
 """
 
 import argparse
-import os
 import json
+import os
+
 import yaml
-import numpy as np
 
 from tensoredge.data.synthetic import SyntheticDefectGenerator
 from tensoredge.edge.profiler import EdgeHardwareProfiler

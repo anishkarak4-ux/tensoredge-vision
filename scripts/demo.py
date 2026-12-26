@@ -5,15 +5,19 @@ isolates defect bounding boxes, and exports composite visual diagnostic figures.
 """
 
 import os
+
 import cv2
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 import tensorflow as tf
 
 from tensoredge.core.model import TensorEdgeAnomalyNet
 from tensoredge.data.synthetic import SyntheticDefectGenerator
-from tensoredge.utils.visualization import render_anomaly_overlay, extract_defect_bounding_boxes
 from tensoredge.utils.logger import get_logger
+from tensoredge.utils.visualization import (
+    extract_defect_bounding_boxes,
+    render_anomaly_overlay,
+)
 
 logger = get_logger("tensoredge.demo")
 
@@ -46,7 +50,7 @@ def main():
     ]
 
     os.makedirs("reports", exist_ok=True)
-    fig, axes = plt.subplots(len(test_cases), 4, figsize=(14, 3.2 * len(test_cases)))
+    _, axes = plt.subplots(len(test_cases), 4, figsize=(14, 3.2 * len(test_cases)))
     plt.subplots_adjust(wspace=0.25, hspace=0.35)
 
     col_titles = ["Input Image", "Reconstruction", "Raw Anomaly Heatmap", "Defect Localization Overlay"]
@@ -89,7 +93,7 @@ def main():
         ax_rec.axis("off")
 
         ax_hm = axes[row_idx, 2]
-        im_hm = ax_hm.imshow(heatmap, cmap="inferno", vmin=0.0, vmax=1.0)
+        ax_hm.imshow(heatmap, cmap="inferno", vmin=0.0, vmax=1.0)
         if row_idx == 0:
             ax_hm.set_title(col_titles[2], fontsize=12, fontweight="bold")
         ax_hm.axis("off")

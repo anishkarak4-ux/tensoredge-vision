@@ -4,10 +4,11 @@ Enables deep model interpretability by tracking gradient flow through intermedia
 convolutional feature maps using tf.GradientTape.
 """
 
-from typing import Dict, Any, Tuple, Optional
+from typing import Any
+
+import cv2
 import numpy as np
 import tensorflow as tf
-import cv2
 
 from tensoredge.core.model import TensorEdgeAnomalyNet
 from tensoredge.utils.visualization import render_anomaly_overlay
@@ -30,7 +31,6 @@ class GradCAMExplainer:
         Input: [B, H, W, 3] in [0, 1] range.
         Returns: [B, H, W, 1] normalized saliency heatmaps in [0, 1] range.
         """
-        batch_size = tf.shape(input_tensor)[0]
         h = tf.shape(input_tensor)[1]
         w = tf.shape(input_tensor)[2]
 
@@ -81,7 +81,7 @@ class GradCAMExplainer:
 
     def explain(
         self, image: np.ndarray, threshold: float = 0.35
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Generates dual explainability report comparing Structural Reconstruction Error
         against Neural Grad-CAM Saliency.
