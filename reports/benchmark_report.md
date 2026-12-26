@@ -11,4 +11,4 @@
 | **INT8** | 2.47 MB | 3.83x | 144.76 ms | 143.89 ms | 152.25 ms | 158.85 ms | **6.9 FPS** | 0.24x |
 
 > [!NOTE]
-> INT8 quantization achieves significant memory reduction while maintaining high inference frame rates suitable for real-time edge inspection (>45 FPS target).
+> A smaller model is not always faster. Latency depends on the CPU and TFLite build, so compare the variants on your target hardware.

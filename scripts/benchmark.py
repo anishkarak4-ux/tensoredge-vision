@@ -77,7 +77,7 @@ def main():
     md_lines.extend([
         "",
         "> [!NOTE]",
-        "> INT8 quantization achieves significant memory reduction while maintaining high inference frame rates suitable for real-time edge inspection (>45 FPS target).",
+        "> A smaller model is not always faster. Latency depends on the CPU and TFLite build, so compare the variants on your target hardware.",
     ])
 
     report_md_path = "reports/benchmark_report.md"
