@@ -1,0 +1,8 @@
+model_checkpoint_path: "ckpt-8"
+all_model_checkpoint_paths: "ckpt-6"
+all_model_checkpoint_paths: "ckpt-7"
+all_model_checkpoint_paths: "ckpt-8"
+all_model_checkpoint_timestamps: 1792175525.880658
+all_model_checkpoint_timestamps: 1792175559.200482
+all_model_checkpoint_timestamps: 1792175592.6524599
+last_preserved_timestamp: 1792175309.754656
